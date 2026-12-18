@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LitPath · 智研问答 — 学术文献多跳问答系统</title>
+<style>
+  :root{
+    --navy:#122b45; --navy2:#1d4668; --teal:#2c7a7b; --teal2:#3a9b9c;
+    --orange:#d9772b; --bg:#f4f6fa; --card:#ffffff; --line:#e4e9f0;
+    --text:#1b2a3a; --muted:#6b7c8f; --green:#2e8b57; --red:#c0392b;
+    --shadow:0 4px 18px rgba(18,43,69,.06);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;}
+  header{background:radial-gradient(1200px 300px at 15% 0%,#2a5d82 0%,var(--navy) 60%);
+         color:#fff;padding:22px 0 18px;}
+  .wrap{max-width:1380px;margin:0 auto;padding:0 30px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#3a9b9c,#d9772b);
+        display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;
+        box-shadow:0 4px 12px rgba(0,0,0,.2);}
+  .brand h1{margin:0;font-size:23px;letter-spacing:.5px;}
+  .brand h1 span{color:#8fd3d3;}
+  .brand .sub{font-size:12.5px;color:#c7dcec;margin-top:5px;}
+  .phase{margin-left:auto;font-size:12px;color:#d8e8f5;border:1px solid #4f7999;
+          padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.05);}
+  .stats{background:#fff;border-bottom:1px solid var(--line);}
+  .stats .wrap{display:flex;gap:28px;padding-top:12px;padding-bottom:12px;font-size:12.5px;
+               color:var(--muted);flex-wrap:wrap;align-items:center;}
+  .stats b{color:var(--navy);font-size:17px;margin-right:3px;}
+  .stats .sep{color:#cfd8e3;}
+  main{max-width:1380px;margin:0 auto;padding:20px 30px 34px;
+       display:grid;grid-template-columns:400px 1fr;gap:20px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);}
+  .card h2{margin:0;padding:14px 18px;font-size:14.5px;color:var(--navy);
+           border-bottom:1px solid var(--line);letter-spacing:.4px;}
+  .card h2 small{font-weight:400;color:var(--muted);margin-left:8px;font-size:11.5px;}
+  .left-body{padding:14px 16px 16px;}
+  textarea{width:100%;min-height:92px;resize:vertical;border:1px solid #cdd8e4;border-radius:9px;
+           padding:10px 12px;font-size:13px;line-height:1.65;font-family:inherit;color:var(--text);
+           outline:none;transition:.15s;background:#fbfcfe;}
+  textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(58,155,156,.12);}
+  .btn{width:100%;margin-top:10px;padding:11px 16px;border:none;border-radius:9px;cursor:pointer;
+       background:linear-gradient(135deg,var(--teal),#256566);color:#fff;font-size:14px;font-weight:700;
+       letter-spacing:.5px;transition:.15s;font-family:inherit;}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(44,122,123,.25);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
+  .budget{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:9px;
+          font-size:12px;color:var(--muted);}
+  .budget select{padding:5px 8px;border:1px solid #cdd8e4;border-radius:7px;background:#fff;
+                 color:var(--text);font-family:inherit;font-size:12px;}
+  .budget .hintline{white-space:nowrap;font-size:11px;}
+  .llm-toggle{display:flex;align-items:center;gap:6px;margin-top:8px;color:#49607a;
+              cursor:pointer;font-size:12px;}
+  .llmbox{background:#fbf7ff;border:1px solid #e3d6f0;border-radius:9px;padding:12px 14px;}
+  .llmbox .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:7px;}
+  .llmbox .txt{font-size:12.3px;line-height:1.85;color:#3c3a52;}
+  .hint{font-size:11.5px;color:#8b9bad;line-height:1.7;margin-top:7px;}
+  .examples{margin-top:14px;max-height:600px;overflow:auto;padding-right:2px;}
+  .ex{border:1px solid var(--line);border-left:4px solid #c3d0dd;border-radius:8px;
+      padding:9px 10px;margin-bottom:8px;cursor:pointer;transition:.15s;background:#fff;}
+  .ex:hover{border-color:#a9bfd2;box-shadow:0 2px 8px rgba(18,43,69,.07);}
+  .ex.active{border-left-color:var(--teal);background:#f1f9f8;border-color:#a9d5d3;}
+  .ex .meta{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);
+            margin-bottom:4px;}
+  .tag{display:inline-block;padding:1px 7px;border-radius:10px;color:#fff;font-size:10.5px;}
+  .h2{background:#5b8db8;} .h3{background:#c98a2e;} .h4{background:#a64d4d;}
+  .ex .q{font-size:12.3px;line-height:1.55;color:#26384a;}
+  .scope{margin-top:12px;padding:10px 12px;background:#f7f9fc;border:1px dashed #d5dfea;
+         border-radius:8px;font-size:11.5px;color:#6b7c8f;line-height:1.75;}
+  .scope b{color:var(--navy);}
+  .result{min-height:700px;padding:18px 22px 24px;}
+  .empty{color:#93a3b2;text-align:center;padding:190px 30px;font-size:14px;line-height:2.1;}
+  .answer{display:flex;align-items:center;gap:20px;background:linear-gradient(135deg,#f1fbfa,#f7fcff);
+          border:1px solid #bfe3e0;border-radius:11px;padding:16px 20px;margin-bottom:16px;}
+  .answer .big{font-size:30px;font-weight:800;color:var(--teal);letter-spacing:1px;}
+  .answer .lbl{font-size:11.5px;color:var(--muted);margin-bottom:3px;letter-spacing:.4px;}
+  .answer .right{margin-left:auto;text-align:right;}
+  .conf{width:170px;height:8px;background:#dfe9ee;border-radius:6px;overflow:hidden;margin:6px 0 3px auto;}
+  .conf i{display:block;height:100%;background:linear-gradient(90deg,#3a9b9c,#2e8b57);border-radius:6px;}
+  .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;line-height:1.5;}
+  .ok{background:#e6f4ec;color:var(--green);border:1px solid #b9dfc9;}
+  .bad{background:#fbeaea;color:var(--red);border:1px solid #efc3bd;}
+  .info{background:#eef3f8;color:var(--navy2);border:1px solid #cfdce9;}
+  .meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .meta-row .pill{background:#f4f7fb;border:1px solid #dde6ef;color:#49607a;}
+  .sec{font-size:13px;font-weight:800;color:var(--navy);margin:18px 0 8px;
+       padding-left:9px;border-left:3px solid var(--teal);letter-spacing:.3px;}
+  table{width:100%;border-collapse:collapse;font-size:12.3px;}
+  th{background:#f0f4f9;color:var(--navy);font-weight:700;padding:8px 8px;border:1px solid var(--line);text-align:center;}
+  td{padding:7px 8px;border:1px solid var(--line);text-align:center;color:#2b3c4e;}
+  td.m{text-align:left;font-weight:600;color:#1f3a55;}
+  tr.best td{background:#f3fbfa;}
+  .yes{color:var(--green);font-weight:800;} .no{color:#bb8d8d;}
+  .chain{padding:14px 16px;background:#fbfcfe;border:1px solid var(--line);border-radius:9px;}
+  .node{display:inline-block;background:#fff;border:1px solid #cddbe8;border-radius:18px;
+        padding:5px 12px;font-size:12.3px;color:#243a51;font-weight:600;max-width:100%;}
+  .node.start{border-color:#9fc7c5;background:#f1fbfa;}
+  .node.ans{border-color:#e0b48f;background:#fdf4ec;color:#8a4d17;}
+  .arrow{display:inline-flex;align-items:center;gap:6px;color:#9aabbb;font-size:12px;
+         margin:5px 8px;vertical-align:middle;}
+  .arrow .rel{color:var(--orange);font-weight:700;background:#fdf3ea;
+              border:1px solid #f0d7bf;border-radius:12px;padding:2px 8px;font-size:11.5px;}
+  .plan{display:flex;gap:8px;flex-wrap:wrap;}
+  .plan .step{background:#eef5fb;border:1px solid #d5e4f1;border-radius:8px;padding:6px 10px;
+              font-size:12px;color:#2b4a68;}
+  .ev{border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .ev .row{display:grid;grid-template-columns:1fr 120px 1fr;gap:8px;padding:7px 12px;
+           font-size:12px;border-bottom:1px solid #eef2f7;color:#334a61;}
+  .ev .row:last-child{border-bottom:none;}
+  .ev .rel{color:var(--orange);font-weight:700;text-align:center;}
+  .ev .tail{text-align:right;font-weight:600;}
+  .edoc{border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin-bottom:9px;
+        background:#fbfcfe;}
+  .edoc .t{font-weight:700;color:#1f3a55;font-size:12.5px;line-height:1.5;}
+  .edoc .m{font-size:11px;color:var(--muted);margin:3px 0 6px;}
+  .edoc .s{font-size:11.8px;color:#41576e;line-height:1.7;}
+  .edoc .tagm{display:inline-block;background:#eef5fb;border:1px solid #d5e4f1;color:#2b4a68;
+              border-radius:10px;padding:1px 7px;font-size:10.5px;margin:4px 4px 0 0;}
+  .supportbar{height:8px;background:#f3e4d4;border-radius:6px;overflow:hidden;width:170px;
+              margin:6px 0 2px auto;}
+  .supportbar i{display:block;height:100%;background:linear-gradient(90deg,#e0a15e,#d9772b);}
+  .explain{background:#fbfcfe;border:1px solid var(--line);border-radius:9px;padding:12px 15px;
+           font-size:13px;line-height:1.95;color:#2c3e50;}
+  .note{font-size:11.5px;color:#8b9bad;margin-top:10px;line-height:1.7;}
+  .err{background:#fdf3f2;border:1px solid #f0c9c3;color:#a33b2e;border-radius:9px;
+       padding:14px 16px;font-size:13px;line-height:1.8;}
+  footer{color:#8d9bab;font-size:11.5px;text-align:center;padding:6px 20px 28px;}
+  @media (max-width:1050px){main{grid-template-columns:1fr;}.examples{max-height:240px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div class="logo">L</div>
+    <div>
+      <h1>LitPath · <span>智研问答</span></h1>
+      <div class="sub">面向 AI 科研文献的可信多跳问答系统 ｜ 搜索 — 校准 — 校验</div>
+    </div>
+    <div class="phase">第二阶段 · 校准 + 校验 + LLM 辅助</div>
+  </div>
+</header>
+<div class="stats">
+  <div class="wrap" id="stats">
+    <div><b>—</b>篇论文</div><span class="sep">|</span>
+    <div><b>—</b>个实体</div><span class="sep">|</span>
+    <div><b>—</b>条三元组</div><span class="sep">|</span>
+    <div><b>—</b>道 2–4 跳问答</div><span class="sep">|</span>
+    <div>数据来源：OpenAlex 真实文献元数据</div>
+  </div>
+</div>
+<main>
+  <section class="card">
+    <h2>提问 <small>输入中文多跳问题，或直接点选示例</small></h2>
+    <div class="left-body">
+      <textarea id="question" placeholder="例如：论文《Longformer: The Long-Document Transformer》的通讯作者所在机构位于哪个国家？"></textarea>
+      <div class="budget">
+        <span class="hintline">预算：</span>
+        <select id="budget">
+          <option value="25" selected>25 次扩展（正常）</option>
+          <option value="8">8 次（受限）</option>
+          <option value="4">4 次（受限）</option>
+          <option value="2">2 次（演示拒答）</option>
+        </select>
+        <span class="hintline">越低越易拒答</span>
+      </div>
+      <label class="llm-toggle"><input type="checkbox" id="useLlm"> LLM 辅助核验与解释（DeepSeek）</label>
+      <button class="btn" id="askBtn">开始推理</button>
+      <div class="hint">支持的问题类型：通讯作者→机构→国家/大洲；第一作者→机构→国家/大洲；作者→机构→国家/大洲；论文→高被引参考文献→刊物/作者→机构→国家。</div>
+      <div class="sec" style="margin-top:14px;">示例问题</div>
+      <div class="examples" id="examples"><div class="hint">正在加载示例……</div></div>
+      <div class="scope">
+        <b>第二阶段能力：</b>搜索层（问题解析 + BFS/A*/MCTS + GA 启发 + 规则/学习 + 语义引导）
+        + <b>置信校准</b>（dev 集拟合，输出校准概率与拒答阈值）
+        + <b>证据校验</b>（摘要/元数据检索 + 对比式重排 + 支持度判断）
+        + <b>可选 LLM 辅助</b>（DeepSeek 路径核验/解释）。<br>
+        <b>第三阶段：</b>完整实验、1 分钟 DEMO、GitHub、论文。
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2>推理结果 <small>同一道题、同一预算（25 次扩展）下的对比</small></h2>
+    <div class="result" id="result">
+      <div class="empty">正在加载知识图谱与搜索智能体 ……</div>
+    </div>
+  </section>
+</main>
+<footer>LitPath · 智研问答 ｜ 课程论文系统实现 · 第二阶段（搜索 + 校准 + 校验）· LLM 可选 ｜ 数据：OpenAlex（AI 子领域，337 篇高被引论文）</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+let EXAMPLES = [];
+let activeQid = null;
+
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function init(){
+  try{
+    const [stats, ex] = await Promise.all([
+      fetch('/api/stats').then(r=>r.json()),
+      fetch('/api/examples').then(r=>r.json())
+    ]);
+    renderStats(stats);
+    EXAMPLES = ex.examples || [];
+    renderExamples();
+    const params = new URLSearchParams(location.search);
+    if(params.get('budget')){
+      const sel = $('#budget');
+      if([...sel.options].some(o => o.value === params.get('budget'))) sel.value = params.get('budget');
+    }
+    if(params.get('llm') === '1'){
+      $('#useLlm').checked = true;
+    }
+    const wantQid = params.get('qid');
+    const first = (wantQid && EXAMPLES.find(x=>x.qid===wantQid))
+        || EXAMPLES.find(x=>x.hops===4) || EXAMPLES[0];
+    if(first){ await runExample(first); }
+  }catch(e){
+    $('#result').innerHTML = `<div class="err">系统初始化失败：${esc(e.message)}</div>`;
+  }
+}
+
+function renderStats(s){
+  const kg = s.kg || {};
+  const t = kg.types || {};
+  const llm = s.llm || {};
+  $('#stats').innerHTML = `
+    <div><b>${t['论文'] || s.papers || 0}</b>篇论文</div><span class="sep">|</span>
+    <div><b>${kg.entities || 0}</b>个实体</div><span class="sep">|</span>
+    <div><b>${(kg.triples || 0).toLocaleString()}</b>条三元组</div><span class="sep">|</span>
+    <div><b>${s.qa_total || 0}</b>道 2–4 跳问答</div><span class="sep">|</span>
+    <div>数据来源：OpenAlex 真实文献元数据 ｜ 初始化 ${s.init_ms} ms ｜
+      LLM：${llm.enabled ? esc(llm.model) : '未配置（离线）'}</div>`;
+}
+
+function renderExamples(){
+  const box = $('#examples');
+  box.innerHTML = EXAMPLES.map(q => `
+    <div class="ex" data-qid="${esc(q.qid)}">
+      <div class="meta">
+        <span><span class="tag h${q.hops}">${q.hops} 跳</span> &nbsp;${esc(q.qid)} · ${esc(q.template)}</span>
+        <span>答案类型：${esc(q.answer_type)}</span>
+      </div>
+      <div class="q">${esc(q.question)}</div>
+    </div>`).join('');
+  box.querySelectorAll('.ex').forEach(el => {
+    el.addEventListener('click', () => {
+      const q = EXAMPLES.find(x => x.qid === el.dataset.qid);
+      if(q) runExample(q);
+    });
+  });
+}
+
+async function runExample(q){
+  activeQid = q.qid;
+  $('#question').value = q.question;
+  document.querySelectorAll('.ex').forEach(el =>
+    el.classList.toggle('active', el.dataset.qid === q.qid));
+  await ask({qid: q.qid});
+}
+
+async function ask(payload){
+  const btn = $('#askBtn');
+  btn.disabled = true;
+  payload = Object.assign({budget: parseInt($('#budget').value || '25', 10)}, payload);
+  payload.use_llm = $('#useLlm').checked;
+  $('#result').innerHTML = payload.use_llm
+    ? '<div class="empty">推理中：解析 → 搜索 → 校准 → 证据校验 → 调用 DeepSeek 核验/解释（约 3–8 秒）……</div>'
+    : '<div class="empty">推理中：解析问题 → 扩展搜索树 → 评估路径 → 生成解释 ……</div>';
+  try{
+    const resp = await fetch('/api/ask', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if(!data.ok){ renderError(data.error || '推理失败'); return; }
+    renderResult(data);
+  }catch(e){
+    renderError('请求失败：' + e.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function renderError(msg){
+  $('#result').innerHTML = `<div class="err">${esc(msg)}</div>`;
+}
+
+function renderResult(d){
+  const conf = Math.round((d.confidence || 0) * 100);
+  const sup = Math.round((d.support || 0) * 100);
+  const abstain = d.decision === 'abstain';
+  const correctPill = abstain
+      ? `<span class="pill bad">拒答：置信度或证据不足</span>`
+      : (d.correct === null
+          ? `<span class="pill info">示例外问题 · 无标准答案</span>`
+          : (d.correct
+              ? `<span class="pill ok">✓ 与标准答案一致</span>`
+              : `<span class="pill bad">✗ 与标准答案不一致（标准答案：${esc(d.gold)}）</span>`));
+
+  const rows = d.methods.map(m => {
+    const best = m.method.indexOf('Hybrid') >= 0 ? ' class="best"' : '';
+    const c = m.correct === null ? '—' : (m.correct ? '<span class="yes">✓</span>' : '<span class="no">✗</span>');
+    return `<tr${best}>
+      <td class="m">${esc(m.method)}</td>
+      <td>${esc(m.answer)}</td>
+      <td>${c}</td>
+      <td>${m.expanded}</td>
+      <td>${m.steps}</td>
+      <td>${m.ms}</td>
+    </tr>`;
+  }).join('');
+
+  let chain = `<span class="node start">${esc(d.start)}</span>`;
+  d.path.forEach(step => {
+    chain += `<span class="arrow"><span class="rel">${esc(step.relation)}</span>→</span>
+              <span class="node">${esc(step.tail)}</span>`;
+  });
+  if(d.path.length) chain += `<span class="arrow" style="color:#c98a2e">=</span><span class="node ans">${esc(d.answer)}</span>`;
+
+  const plan = (d.plan || []).map((r,i) =>
+    `<div class="step">${i+1}. ${esc(r)}</div>`).join('') ||
+    `<div class="step">（未解析出关系链）</div>`;
+
+  const evidence = d.evidence.map(e => `
+    <div class="row">
+      <div>${esc(e.head)}</div>
+      <div class="rel">${esc(e.relation)}</div>
+      <div class="tail">${esc(e.tail)}</div>
+    </div>`).join('');
+
+  const evdocs = (d.evidence_docs || []).map(e => `
+    <div class="edoc">
+      <div class="t">${esc(e.title)}</div>
+      <div class="m">${e.year || ''} ｜ ${esc(e.venue || '')} ｜ ${esc(e.paper_id || '')}</div>
+      <div class="s">${esc(e.snippet || '')}</div>
+      <div>${(e.matched_entities || []).map(x => `<span class="tagm">${esc(x)}</span>`).join('')}</div>
+    </div>`).join('');
+
+  let llmHtml = '';
+  if(d.llm && d.llm.requested){
+    if(!d.llm.enabled){
+      llmHtml = `<div class="llmbox"><div class="txt">${esc(d.llm.error || 'LLM 未启用')}</div></div>`;
+    }else if(d.llm.verify){
+      const v = d.llm.verify;
+      const ok = v.supported ? '<span class="pill ok">LLM 判定：支持</span>'
+                             : '<span class="pill bad">LLM 判定：不支持</span>';
+      llmHtml = `<div class="llmbox">
+        <div class="row">${ok}
+          <span class="pill info">分数 ${Math.round((v.score || 0) * 100)}%</span>
+          <span class="pill">耗时 ${d.llm.latency_ms} ms</span>
+          <span class="pill">Token ${(d.llm.usage && d.llm.usage.total_tokens) || 0}</span>
+        </div>
+        <div class="txt"><b>核验理由：</b>${esc(v.reason || '')}</div>
+        ${d.llm.explanation ? `<div class="txt" style="margin-top:7px;"><b>LLM 解释：</b>${esc(d.llm.explanation)}</div>` : ''}
+        <div class="note">LLM 仅作辅助核验与解释，不改变规则置信度/证据支持度的拒答决策。</div>
+      </div>`;
+    }else{
+      llmHtml = `<div class="llmbox"><div class="txt">${esc(d.llm.error || 'LLM 未返回结果')}</div></div>`;
+    }
+  }
+
+  $('#result').innerHTML = `
+    <div class="answer">
+      <div>
+        <div class="lbl">${abstain ? '系统决策' : '系统答案'}</div>
+        <div class="big" style="${abstain ? 'color:#b35c1e;' : ''}">${abstain ? '拒答' : esc(d.answer || '—')}</div>
+        ${abstain && d.answer ? `<div class="lbl" style="margin-top:2px;">搜索候选：${esc(d.answer)}（未采信）</div>` : ''}
+      </div>
+      <div class="right">
+        <div class="lbl">校准置信度</div>
+        <div style="font-size:19px;font-weight:800;color:#2c7a7b;">${conf}%</div>
+        <div class="conf"><i style="width:${conf}%"></i></div>
+        <div class="lbl" style="margin-top:7px;">证据支持度</div>
+        <div style="font-size:17px;font-weight:800;color:#c07425;">${sup}%</div>
+        <div class="supportbar"><i style="width:${sup}%"></i></div>
+        <div style="margin-top:4px;">${correctPill}</div>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <span class="pill">答案类型：${esc(d.answer_type)}</span>
+      <span class="pill">预算 ${d.budget || 25} 次</span>
+      <span class="pill">推理 ${d.hops} 跳</span>
+      <span class="pill">扩展节点 ${d.expanded}</span>
+      <span class="pill">系统耗时 ${d.elapsed_ms} ms</span>
+      <span class="pill">${d.plan_match ? '关系链与解析计划一致' : '关系链与解析计划不一致'}</span>
+      <span class="pill">${abstain ? '决策：拒答' : '决策：回答'}</span>
+      <span class="pill">阈值：置信 ≥ ${Math.round((d.tau_conf || 0) * 100)}% ，支持 ≥ ${Math.round((d.tau_sup || 0) * 100)}%</span>
+    </div>
+
+    <div class="sec">五种推理方式对比</div>
+    <table>
+      <tr><th style="width:32%">方法</th><th>答案</th><th>是否正确</th><th>扩展节点</th><th>路径步数</th><th>耗时 ms</th></tr>
+      ${rows}
+    </table>
+
+    <div class="sec">推理路径（知识图谱上的多跳链）</div>
+    <div class="chain">${chain}</div>
+
+    <div class="sec">问题解析：期望关系链</div>
+    <div class="plan">${plan}</div>
+
+    <div class="sec">证据（知识图谱路径三元组）</div>
+    <div class="ev">${evidence || '<div class="row"><div>无</div><div class="rel">—</div><div class="tail">无</div></div>'}</div>
+
+    <div class="sec">证据检索（摘要 + 元数据，对比式重排 Top-3）</div>
+    <div>${evdocs || '<div class="hint">未检索到证据文档。</div>'}</div>
+    <div class="note">证据判定：${esc(d.evidence_reason || '')}${abstain && d.abstain_reason ? '；拒答原因：' + esc(d.abstain_reason) : ''}。</div>
+
+    ${d.llm && d.llm.requested ? '<div class="sec">大模型辅助（DeepSeek）</div>' + llmHtml : ''}
+
+    <div class="sec">自然语言解释</div>
+    <div class="explain">${esc(d.explanation)}</div>
+
+    <div class="note">${esc(d.confidence_note)}。证据来自论文摘要与元数据检索；置信度与证据支持度共同决定回答或拒答。</div>`;
+}
+
+$('#askBtn').addEventListener('click', () => {
+  const q = $('#question').value.trim();
+  if(!q){ $('#question').focus(); return; }
+  activeQid = null;
+  document.querySelectorAll('.ex').forEach(el => el.classList.remove('active'));
+  ask({question: q});
+});
+
+$('#budget').addEventListener('change', () => {
+  const q = $('#question').value.trim();
+  if(q){ activeQid = null; document.querySelectorAll('.ex').forEach(el => el.classList.remove('active'));
+         ask({question: q}); }
+});
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
