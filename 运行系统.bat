@@ -1,12 +1,27 @@
 @echo off
+setlocal
 chcp 65001 >nul
-set PYTHONIOENCODING=utf-8
 cd /d "%~dp0"
+set PYTHONIOENCODING=utf-8
+
+if not exist "data\kg.json" (
+    echo [LitPath] Data files not found in data\.
+    echo First run:
+    echo   python data\build_dataset.py
+    echo   python data\augment_evidence.py
+    echo   python data\build_paraphrase.py
+    echo Or copy the generated data JSON files into data\.
+    pause
+    exit /b 1
+)
+
+set "PY=E:\Develop\Anaconda3\envs\py310\python.exe"
+if not exist "%PY%" set "PY=python"
+
 echo ============================================================
-echo   LitPath . 智研问答 - 学术文献多跳问答系统
-echo   第一阶段：搜索层 MVP
-echo   启动后浏览器会自动打开 http://127.0.0.1:5001
-echo   关闭本窗口即停止服务
+echo   LitPath - Scholarly Multi-hop QA
+echo   http://127.0.0.1:5001
+echo   Close this window to stop the server.
 echo ============================================================
-"E:\Develop\Anaconda3\envs\py310\python.exe" -X utf8 backend\app.py
+"%PY%" -X utf8 backend\app.py
 pause
